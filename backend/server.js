@@ -19,7 +19,7 @@ app.use('/game', express.static(path.join(__dirname, 'game-dist')));
 const pool = new Pool({
     host: 'localhost',
     port: 5432,
-    database: 'login_logout_app',
+    database: 'memory_game',
     user: 'postgres',
     password: 'postgres',
 });
@@ -173,7 +173,7 @@ app.post('/score', authenticateToken, async (req, res) => {
         const gameLevel = level || 'Medium';
 
         const result = await pool.query(
-            'INSERT INTO leaderboard (username, moves, level) VALUES ($1, $2, $3) RETURNING id', 
+            'INSERT INTO leaderboard (username, moves, level) VALUES ($1, $2, $3) RETURNING id',
             [username, moves, gameLevel]
         );
         res.status(201).json({ message: 'Score saved successfully!', scoreId: result.rows[0].id });
@@ -187,9 +187,9 @@ app.get('/leaderboard', async (req, res) => {
     try {
         const { level } = req.query;
         const gameLevel = level || 'Medium';
-        
+
         console.log(`[DEBUG_V3] Fetching leaderboard for level: ${gameLevel}`);
-        
+
         const result = await pool.query(
             'SELECT username, moves, level, timestamp FROM leaderboard WHERE level = $1 ORDER BY moves ASC LIMIT 10',
             [gameLevel]
