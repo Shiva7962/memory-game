@@ -1,0 +1,22 @@
+<div class="auth-wrapper">
+  <div class="login-container animate-fade-in-up">
+    <h2>Welcome Back</h2>
+    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+      <div class="form-group">
+        <label for="username">Username</label>
+        <input type="text" id="username" formControlName="username" placeholder="Enter your username">
+      </div>
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" formControlName="password" placeholder="Enter your password">
+      </div>
+      <div *ngIf="error" class="error-message pulseGlow">{{ error }}</div>
+      <button type="submit" class="btn-primary" [disabled]="loginForm.invalid">Sign In</button>
+      <div class="auth-links">
+        <a routerLink="/forgot-password" style="display: block; margin-bottom: 10px; color: var(--text-muted); font-size: 0.85rem;">Forgot Password?</a>
+        <a routerLink="/register">New User? Register here</a>
+      </div>
+    </form>
+  </div>
+</div>
+  

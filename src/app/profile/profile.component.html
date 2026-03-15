@@ -1,0 +1,106 @@
+<div class="dashboard-wrapper">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="brand">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="url(#logo-grad)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="logo-icon" style="filter: drop-shadow(0 2px 8px rgba(99, 102, 241, 0.5)); margin-right: -2px;">
+        <defs>
+          <linearGradient id="logo-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#6366f1" />
+            <stop offset="100%" stop-color="#a855f7" />
+          </linearGradient>
+        </defs>
+        <path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 1.98-3A2.5 2.5 0 0 1 9.5 2Z"/>
+        <path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-1.98-3A2.5 2.5 0 0 0 14.5 2Z"/>
+      </svg>
+      <span>Memory Game</span>
+    </div>
+    <ul class="nav-links">
+      <li><a routerLink="/home">Dashboard</a></li>
+      <li><a routerLink="/settings">Settings</a></li>
+      <li><a routerLink="/profile" routerLinkActive="active">Profile</a></li>
+    </ul>
+    
+    <div class="logout-container">
+      <button class="btn-logout" routerLink="/logout">Sign Out</button>
+    </div>
+  </aside>
+
+  <!-- Main Content Area -->
+  <main class="main-content">
+    <div class="header animate-fade-in-up" style="animation-delay: 0.1s;">
+      <h1 *ngIf="userStats">Hey, {{ userStats.username }} 👋</h1>
+      <h1 *ngIf="!userStats">Loading Profile...</h1>
+      <p>Here are your personal best brain training records.</p>
+    </div>
+
+    <div class="stats-grid animate-fade-in-up" style="animation-delay: 0.2s;" *ngIf="userStats">
+      <div class="stat-card">
+        <div class="stat-title">Overall Best Score</div>
+        <div class="stat-value" *ngIf="userStats.bestScore !== null">
+          {{ userStats.bestScore }} <span style="font-size: 1rem; color: var(--text-muted); font-weight: normal;">moves</span>
+        </div>
+        <div class="stat-value" *ngIf="userStats.bestScore === null" style="font-size: 1.25rem;">
+          No games played
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-title">Total Games Played</div>
+        <div class="stat-value">{{ userStats.totalGames }}</div>
+      </div>
+    </div>
+
+    <div class="header animate-fade-in-up" style="animation-delay: 0.3s; margin-top: 3rem;" *ngIf="userStats && getLevelKeys().length > 0">
+      <h2 style="font-size: 1.5rem; color: var(--text-main);">📊 Breakdown by Difficulty</h2>
+      <p>Your performance across different challenges.</p>
+    </div>
+
+    <div class="stats-grid animate-fade-in-up" style="animation-delay: 0.4s;" *ngIf="userStats">
+      <div class="stat-card level-card" *ngFor="let lvl of getLevelKeys()">
+        <div class="level-header">
+          <span class="level-tag" [ngClass]="lvl.toLowerCase()">{{ lvl }}</span>
+          <span class="games-count">{{ userStats.levelStats[lvl].count }} games</span>
+        </div>
+        <div class="level-best">
+          <div class="stat-title">Personal Best</div>
+          <div class="stat-value">
+            {{ userStats.levelStats[lvl].best }} <span style="font-size: 1rem; opacity: 0.6;">moves</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="header animate-fade-in-up" style="animation-delay: 0.5s; margin-top: 3rem;" *ngIf="userStats && userStats.recentGames?.length > 0">
+      <h2 style="font-size: 1.5rem; color: var(--text-main);">🕒 Recent Performance</h2>
+      <p>Scroll through your latest training history.</p>
+    </div>
+
+    <div class="stats-grid animate-fade-in-up" style="animation-delay: 0.6s;" *ngIf="userStats && userStats.recentGames?.length > 0">
+      <div class="stat-card" style="grid-column: 1 / -1; padding: 0; overflow: hidden;">
+        <table class="recent-table">
+          <thead>
+            <tr>
+              <th>Difficulty</th>
+              <th>Moves</th>
+              <th>Date</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let game of userStats.recentGames">
+              <td>
+                <span class="level-tag" [ngClass]="game.level.toLowerCase()">{{ game.level }}</span>
+              </td>
+              <td>
+                <span style="font-weight: 600; color: var(--text-main);">{{ game.moves }}</span>
+                <span style="font-size: 0.8rem; color: var(--text-muted); margin-left: 4px;">moves</span>
+              </td>
+              <td style="color: var(--text-muted); font-size: 0.9rem;">
+                {{ game.timestamp | date:'mediumDate' }}
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </main>
+</div>

@@ -1,0 +1,122 @@
+<div class="dashboard-wrapper">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="brand">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="url(#logo-grad)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="logo-icon" style="filter: drop-shadow(0 2px 8px rgba(99, 102, 241, 0.5)); margin-right: -2px;">
+        <defs>
+          <linearGradient id="logo-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#6366f1" />
+            <stop offset="100%" stop-color="#a855f7" />
+          </linearGradient>
+        </defs>
+        <path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 1.98-3A2.5 2.5 0 0 1 9.5 2Z"/>
+        <path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-1.98-3A2.5 2.5 0 0 0 14.5 2Z"/>
+      </svg>
+      <span>Memory Game</span>
+    </div>
+    <ul class="nav-links">
+      <li><a routerLink="/home" routerLinkActive="active">Dashboard</a></li>
+      <li><a routerLink="/settings">Settings</a></li>
+      <li><a routerLink="/profile">Profile</a></li>
+    </ul>
+
+    <div class="logout-container">
+      <button class="btn-logout" routerLink="/logout">Sign Out</button>
+    </div>
+  </aside>
+
+  <!-- Main Content Area -->
+  <main class="main-content">
+
+
+
+    <div class="dashboard-grid animate-fade-in-up"
+      style="animation-delay: 0.1s; display: grid; grid-template-columns: 2fr 1fr; gap: 2rem;">
+      <!-- Game Column -->
+      <div class="content-card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+          <div>
+            <h2 style="margin: 0; font-size: 1.5rem; color: var(--text-main);">🎮 Brain Training</h2>
+            <p style="margin-top: 0.5rem; color: var(--text-muted); font-size: 0.9rem;">
+              Take a break and test your memory! Match the cards in the fewest moves possible.
+            </p>
+          </div>
+          <div style="display: flex; gap: 10px; align-items: center;">
+            <div class="level-selector">
+              <button *ngFor="let lvl of ['Easy', 'Medium', 'Hard']" class="btn-level"
+                [ngClass]="{'active': currentLevel === lvl}" (click)="restartGame($any(lvl))">
+                {{ lvl }}
+              </button>
+            </div>
+            <button class="btn-restart" (click)="restartGame()" title="Reset the board">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"
+                class="icon-restart">
+                <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path>
+                <path d="M21 3v5h-5"></path>
+                <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"></path>
+                <path d="M8 16H3v5"></path>
+              </svg>
+              <span>Restart</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="game-status"
+          style="margin-bottom: 1.5rem; font-weight: 500; color: var(--text-main); display: flex; justify-content: space-between; align-items: center; background: rgba(0,0,0,0.2); padding: 10px 15px; border-radius: 8px;">
+          <span *ngIf="remainingCards.length > 0">Remaining pairs: <span style="color: var(--primary-color);">{{
+              remainingCards.length }}</span></span>
+          <span *ngIf="remainingCards.length === 0" style="color: #10b981; font-weight: 600;">🎉 Victory! Won in {{
+            moves }} moves.</span>
+          <span>Moves used: <span style="color: var(--primary-color);">{{ moves }}</span></span>
+        </div>
+
+        <div class="cardsContainer"
+          [style.grid-template-columns]="'repeat(' + levelConfigs[currentLevel].columns + ', 1fr)'">
+          <div *ngFor="let item of allItems; let i = index" class="card" (click)="handleClick(i, item)">
+            <div class="card-inner" [ngClass]="{'is-flipped': isFlipped(i, item)}">
+              <div class="card-face card-front"></div>
+              <div class="card-face card-back">
+                <img alt="Robot image {{ i }}" [src]="'https://robohash.org/' + item + '?set=set4&size=120x120'" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Leaderboard Column -->
+      <div class="content-card leaderboard-panel">
+        <div
+          style="display: flex; align-items: center; gap: 10px; margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid var(--glass-border);">
+          <span style="font-size: 1.5rem;">🏆</span>
+          <h2 style="margin: 0; font-size: 1.25rem; color: var(--text-main);">Top Players</h2>
+        </div>
+
+        <div class="leaderboard-list">
+          <div *ngIf="leaderboard.length === 0"
+            style="text-align: center; color: var(--text-muted); padding: 2rem 0; font-style: italic;">
+            No scores yet. Be the first!
+          </div>
+
+          <div *ngFor="let score of leaderboard; let i = index" class="leaderboard-item">
+            <div class="rank" [ngClass]="{'gold': i===0, 'silver': i===1, 'bronze': i===2}">
+              #{{ i + 1 }}
+            </div>
+            <div class="player-info">
+              <span class="username">{{ score.username }}</span>
+              <span class="date">{{ score.timestamp | date:'shortDate' }}</span>
+            </div>
+            <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 4px;">
+              <span class="level-tag" [ngClass]="score.level?.toLowerCase() || 'medium'">
+                {{ score.level || 'Medium' }}
+              </span>
+              <div class="score-pill">
+                {{ score.moves }} <span style="font-size: 0.7rem; opacity: 0.8;">moves</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>

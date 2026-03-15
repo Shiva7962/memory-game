@@ -1,0 +1,39 @@
+<div class="auth-wrapper">
+  <div class="login-container animate-fade-in-up">
+    <h2>Create Account</h2>
+    <form [formGroup]="registerForm" (ngSubmit)="onSubmit()">
+      <div class="form-group">
+        <label for="username">Username</label>
+        <input type="text" id="username" formControlName="username" placeholder="Choose a username">
+        <div *ngIf="registerForm.get('username')?.invalid && registerForm.get('username')?.touched" class="text-danger">
+          Username is required.
+        </div>
+      </div>
+      
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" formControlName="password" placeholder="Choose a password">
+        <div *ngIf="registerForm.get('password')?.invalid && registerForm.get('password')?.touched" class="text-danger">
+          Password must be at least 4 characters.
+        </div>
+      </div>
+      
+      <div class="form-group">
+        <label for="confirmPassword">Confirm Password</label>
+        <input type="password" id="confirmPassword" formControlName="confirmPassword" placeholder="Confirm your password">
+        <div *ngIf="registerForm.errors?.['mismatch'] && (registerForm.get('confirmPassword')?.touched || registerForm.get('password')?.touched)" class="text-danger">
+          Passwords do not match.
+        </div>
+      </div>
+
+      <div *ngIf="errorMessage" class="error-message pulseGlow">
+        {{ errorMessage }}
+      </div>
+
+      <button type="submit" [disabled]="registerForm.invalid" class="btn-primary" style="margin-top: 20px;">Register</button>
+      <div class="auth-links">
+        <a routerLink="/login">Already have an account? Sign in</a>
+      </div>
+    </form>
+  </div>
+</div>
